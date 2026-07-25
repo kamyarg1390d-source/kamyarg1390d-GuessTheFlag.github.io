@@ -20,6 +20,115 @@
             text-align: center;
             flex-direction: column;
             padding: 1rem;
+            position: relative;
+        }
+
+        /* Boss Stage Background */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, #FFDF00, #DAA520, #FFF8DC, #FFDF00);
+            background-size: 300% 300%;
+            animation: gradientMove 4s ease infinite;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            z-index: -2;
+            pointer-events: none;
+        }
+        body.boss-bg::before {
+            opacity: 1;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Sparkles for Boss Stage */
+        #sparkles-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 6px; height: 6px;
+            background-color: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px #FFF, 0 0 20px 5px #FFDF00;
+            opacity: 0;
+            animation: twinkle 2s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* Boss Title */
+        .boss-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #b37700;
+            text-align: center;
+            opacity: 0;
+            height: 0;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            text-shadow: 0 2px 5px rgba(255, 215, 0, 0.5);
+            margin: 0;
+        }
+        .boss-title.show {
+            opacity: 1;
+            height: auto;
+            margin-bottom: 1rem;
+            animation: pulseTitle 2s infinite;
+        }
+
+        @keyframes pulseTitle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* +10 Animated Text */
+        .plus-10-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            font-size: 6rem;
+            font-weight: 900;
+            color: #FFDF00;
+            text-shadow: 0 0 20px rgba(218, 165, 32, 0.9), 3px 3px 6px rgba(0,0,0,0.4);
+            opacity: 0;
+            z-index: 1000;
+            animation: popInAndFade 1.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes popInAndFade {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            20% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -100%) scale(0.8); opacity: 0; }
+        }
+
+        /* 3D Confetti */
+        .confetti-3d {
+            position: absolute;
+            animation: fall3d linear forwards;
+            transform-style: preserve-3d;
+        }
+
+        @keyframes fall3d {
+            0% { transform: translateY(-10vh) rotateX(0deg) rotateY(0deg) rotateZ(0deg); opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(100vh) rotateX(720deg) rotateY(360deg) rotateZ(720deg); opacity: 0; }
         }
 
         /* Welcome screen styles */
@@ -35,24 +144,12 @@
             left: 0;
             background-color: #f0f4f8;
             transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+            z-index: 10;
         }
 
-        .welcome-text h1 {
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
-        }
-        
-        .welcome-text h2 {
-            font-size: 3rem;
-            font-weight: bold;
-            color: #1a202c;
-            margin-bottom: 0.5rem;
-        }
-        
-        .welcome-text h3 {
-            font-size: 1.5rem;
-            color: #4a5568;
-        }
+        .welcome-text h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .welcome-text h2 { font-size: 3rem; font-weight: bold; color: #1a202c; margin-bottom: 0.5rem; }
+        .welcome-text h3 { font-size: 1.5rem; color: #4a5568; }
 
         .iran-flag-small {
             width: 80px;
@@ -72,11 +169,18 @@
             transition: background-color 0.3s ease-in-out, transform 0.3s ease-in-out;
             margin-top: 2rem;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: none;
         }
 
-        .play-button:hover, .restart-button:hover {
+        .play-button:hover:not(:disabled), .restart-button:hover {
             background-color: #0c9e6c;
             transform: translateY(-2px);
+        }
+        
+        .play-button:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .footer {
@@ -128,27 +232,22 @@
             color: #4a5568;
         }
 
-        .restart-button {
-            margin-top: 2rem;
-            padding: 1rem 2rem;
-            font-size: 1.25rem;
-        }
-
         /* Main Game Container */
         .container {
             width: 100%;
             max-width: 450px;
-            background-color: white;
+            background-color: rgba(255, 255, 255, 0.95);
             padding: 1.5rem;
             border-radius: 1.5rem;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             display: none;
             box-sizing: border-box;
-            display: flex;
             flex-direction: column;
             justify-content: space-between;
             gap: 1rem;
             min-height: 80vh;
+            z-index: 5;
+            transition: transform 0.3s ease;
         }
         
         .header {
@@ -159,7 +258,7 @@
             font-size: 1.2rem;
             font-weight: bold;
             color: #333;
-            margin-bottom: 1rem;
+            margin-bottom: 0.5rem;
         }
 
         .flag-box {
@@ -188,34 +287,16 @@
             backface-visibility: hidden;
         }
         
-        .flag-img.peel-away {
-            animation: peelAway 0.5s forwards ease-in-out;
-        }
-
+        .flag-img.peel-away { animation: peelAway 0.5s forwards ease-in-out; }
         @keyframes peelAway {
-            0% {
-                transform: rotateY(0deg) scale(1);
-                opacity: 1;
-            }
-            100% {
-                transform: rotateY(90deg) scale(0.9);
-                opacity: 0;
-            }
+            0% { transform: rotateY(0deg) scale(1); opacity: 1; }
+            100% { transform: rotateY(90deg) scale(0.9); opacity: 0; }
         }
         
-        .flag-img.peel-in {
-            animation: peelIn 0.5s forwards ease-in-out;
-        }
-        
+        .flag-img.peel-in { animation: peelIn 0.5s forwards ease-in-out; }
         @keyframes peelIn {
-            0% {
-                transform: rotateY(-90deg) scale(0.9);
-                opacity: 0;
-            }
-            100% {
-                transform: rotateY(0deg) scale(1);
-                opacity: 1;
-            }
+            0% { transform: rotateY(-90deg) scale(0.9); opacity: 0; }
+            100% { transform: rotateY(0deg) scale(1); opacity: 1; }
         }
 
         .options-container {
@@ -225,7 +306,7 @@
             width: 100%;
         }
         
-        .option-button, .next-button {
+        .option-button {
             background-color: #e9e9e9;
             border: 2px solid transparent;
             border-radius: 10px;
@@ -239,63 +320,29 @@
             font-family: 'Vazirmatn', sans-serif;
         }
         
-        .option-button:hover:not(.correct):not(.wrong) {
+        .option-button:hover:not(.correct):not(.wrong):not(:disabled) {
             background-color: #dcdcdc;
             transform: translateY(-2px);
         }
 
-        .option-button.correct {
-            background-color: #28a745;
-            color: white;
-            border-color: #218838;
-        }
-        .option-button.wrong {
-            background-color: #dc3545;
-            color: white;
-            border-color: #c82333;
-        }
+        .option-button.correct { background-color: #28a745 !important; color: white; border-color: #218838; }
+        .option-button.wrong { background-color: #dc3545 !important; color: white; border-color: #c82333; }
         
         .message {
             font-size: 1.2rem;
             font-weight: 600;
             margin-top: 1rem;
             color: #333;
+            min-height: 1.8rem;
         }
 
-        .timer {
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: #ef4444;
-        }
-
-        .score-display {
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: #3b82f6;
-        }
-        
-        .next-button {
-            background-color: #4a90e2;
-            color: white;
-            display: none;
-            width: 100%;
-            margin-top: 1rem;
-        }
-
-        .next-button:hover {
-            background-color: #357bd8;
-            transform: translateY(-2px);
-        }
+        .timer { font-size: 1.5rem; font-weight: 600; color: #ef4444; }
+        .score-display { font-size: 1.5rem; font-weight: 600; color: #3b82f6; }
 
         .confetti-container {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 999;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; overflow: hidden; z-index: 999;
         }
 
         .confetti {
@@ -308,24 +355,18 @@
         }
 
         @keyframes fall {
-            0% {
-                transform: translateY(-100px) rotateZ(0deg);
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(100vh) rotateZ(720deg);
-                opacity: 0;
-            }
+            0% { transform: translateY(-100px) rotateZ(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotateZ(720deg); opacity: 0; }
         }
 
         @media (max-width: 480px) {
-            .options-container {
-                grid-template-columns: 1fr;
-            }
+            .options-container { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
+
+<div id="sparkles-container"></div>
 
 <!-- Welcome Screen -->
 <div id="welcomeScreen">
@@ -335,7 +376,7 @@
         <h2>حدس پرچم کشور</h2>
         <h3>خوش آمدید</h3>
     </div>
-    <button id="playBtn" class="play-button">بازی کن▶</button>
+    <button id="playBtn" class="play-button" disabled>بازی کن▶</button>
     <div id="loadingMessage" class="loading-message opacity-0">در حال آماده‌سازی پرچم‌ها...</div>
     <div class="footer">
         ©Made by Kamyar Gorganli Davaji
@@ -344,9 +385,10 @@
 
 <!-- Main Game Container -->
 <div class="container" id="gameContainer">
+    <div id="bossTitle" class="boss-title">⭐ مرحله ویژه ⭐</div>
     <div class="header">
         <span class="score-display" id="scoreDisplay">امتیاز: ۰</span>
-        <span class="timer" id="timer">زمان: ۰</span>
+        <span class="timer" id="timer">زمان: ۱۰</span>
     </div>
     <div class="flag-box">
         <img id="flag" src="" alt="پرچم" class="flag-img" onerror="this.src='https://placehold.co/320x200/cccccc/333333?text=خطا در بارگذاری';">
@@ -586,6 +628,24 @@
         "https://flagcdn.com/w320/eh.png": "صحرای غربی"
     };
 
+    // گروه بندی پرچم‌های بسیار مشابه برای مرحله ویژه
+    const similarFlags = [
+        ["ایران", "ایتالیا", "مکزیک", "مجارستان", "تاجیکستان", "بلغارستان"],
+        ["سوئد", "نروژ", "فنلاند", "دانمارک", "ایسلند"],
+        ["مصر", "سوریه", "عراق", "یمن", "سودان", "سودان جنوبی", "امارات", "فلسطین", "کویت", "اردن"],
+        ["رومانی", "چاد", "آندورا", "مولداوی"],
+        ["اندونزی", "موناکو", "لهستان", "سنگاپور", "گرینلند"],
+        ["ایرلند", "ساحل عاج", "هند"],
+        ["استرالیا", "نیوزیلند", "فیجی", "تووالو"],
+        ["روسیه", "اسلواکی", "اسلوونی", "صربستان", "کرواسی", "پاراگوئه", "هلند", "لوکزامبورگ", "فرانسه"],
+        ["گینه", "مالی", "سنگال", "کامرون", "غنا", "بنین", "توگو", "کنگو - برازاویل"],
+        ["کلمبیا", "ونزوئلا", "اکوادور"],
+        ["آرژانتین", "السالوادور", "هندوراس", "نیکاراگوئه", "گواتمالا"],
+        ["چین", "ویتنام", "مراکش", "ترکیه", "تونس", "سومالی"],
+        ["بحرین", "قطر"],
+        ["آمریکا", "مالزی", "لیبریا", "پورتوریکو", "شیلی", "کوبا"]
+    ];
+
     // Get DOM elements
     const body = document.body;
     const welcomeScreen = document.getElementById('welcomeScreen');
@@ -602,14 +662,18 @@
     const timerDisplay = document.getElementById('timer');
     const scoreDisplay = document.getElementById('scoreDisplay');
     const confettiContainer = document.getElementById('confetti-container');
+    const bossTitle = document.getElementById('bossTitle');
+    const sparklesContainer = document.getElementById('sparkles-container');
 
     let currentCountry = null;
     let timerInterval = null;
-    let timeLeft = 5;
+    let timeLeft = 10;
     let score = 0;
+    let questionCount = 0;
     let flagUrls = [];
     let isGameRunning = false;
     let isPreloading = false;
+    let isBossStage = false;
     
     // Function to preload all flag images
     function preloadImages() {
@@ -623,56 +687,73 @@
         
         urls.forEach(url => {
             const img = new Image();
-            img.onload = () => {
+            const onloadCallback = () => {
                 loadedCount++;
                 if (loadedCount === totalImages) {
                     loadingMessage.textContent = 'آماده! ✨';
-                    setTimeout(() => {
-                        loadingMessage.style.opacity = '0';
-                    }, 1000);
+                    setTimeout(() => { loadingMessage.style.opacity = '0'; }, 1000);
                     playBtn.disabled = false;
                 }
             };
-            img.onerror = () => {
-                loadedCount++;
-                if (loadedCount === totalImages) {
-                    loadingMessage.textContent = 'آماده! ✨';
-                    setTimeout(() => {
-                        loadingMessage.style.opacity = '0';
-                    }, 1000);
-                    playBtn.disabled = false;
-                }
-            };
+            img.onload = onloadCallback;
+            img.onerror = onloadCallback;
             img.src = url;
         });
     }
 
     // Function to shuffle an array
     function shuffleArray(array) {
-        for (let i = array.length - 1; i > 0; i--) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
+            [arr[i], arr[j]] = [arr[j], arr[i]];
         }
-        return array;
+        return arr;
     }
 
-    // Function to start a new game
+    // Reset game parameters and start
     function startNewGame() {
         score = 0;
+        questionCount = 0;
+        isBossStage = false;
         scoreDisplay.textContent = 'امتیاز: ۰';
         flagUrls = shuffleArray(Object.keys(flags));
         isGameRunning = true;
+        
+        // Clean up boss stage UI if restarting
+        body.classList.remove('boss-bg');
+        bossTitle.classList.remove('show');
+        sparklesContainer.innerHTML = '';
         gameOverScreen.classList.remove('show');
+        
         loadNextQuestion();
+    }
+
+    // Create sparkles for boss stage
+    function createSparkles() {
+        sparklesContainer.innerHTML = '';
+        for(let i=0; i<40; i++) {
+            let s = document.createElement('div');
+            s.className = 'sparkle';
+            s.style.left = Math.random() * 100 + 'vw';
+            s.style.top = Math.random() * 100 + 'vh';
+            s.style.animationDelay = (Math.random() * 2) + 's';
+            s.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+            sparklesContainer.appendChild(s);
+        }
+    }
+
+    // Determine correct timer base logic
+    function getTimerLimit() {
+        // Decrease 1 sec per 50 points, min 5 secs
+        return Math.max(5, 10 - Math.floor(score / 50));
     }
 
     // Function to load the next question
     function loadNextQuestion() {
-        // Clear previous state
         clearInterval(timerInterval);
         optionsContainer.innerHTML = '';
         messageDisplay.textContent = '';
-        body.style.backgroundColor = '#f0f4f8';
         timerDisplay.style.color = '#ef4444';
         confettiContainer.innerHTML = '';
 
@@ -681,7 +762,20 @@
             return;
         }
 
-        // Pick a random flag and set it
+        questionCount++;
+        // Activate boss stage every 20 questions
+        isBossStage = (questionCount > 0 && questionCount % 20 === 0);
+
+        if (isBossStage) {
+            body.classList.add('boss-bg');
+            bossTitle.classList.add('show');
+            createSparkles();
+        } else {
+            body.classList.remove('boss-bg');
+            bossTitle.classList.remove('show');
+            sparklesContainer.innerHTML = '';
+        }
+
         const randomUrl = flagUrls.pop();
         const nextCountry = flags[randomUrl];
 
@@ -698,17 +792,30 @@
                 flagImg.classList.remove('peel-in');
             }, { once: true });
 
-            // Generate 4 options (3 wrong, 1 correct)
             const allCountries = Object.keys(flags).map(key => flags[key]);
-            let options = new Set();
-            options.add(currentCountry);
-            // Add wrong options that are visually similar to the correct answer to make it harder
-            // This is a simple logic. You could use a more advanced similarity algorithm.
-            const wrongOptions = shuffleArray(allCountries.filter(c => c !== currentCountry));
-            for(let i = 0; options.size < 4 && i < wrongOptions.length; i++) {
-                options.add(wrongOptions[i]);
+            let wrongOptions = [];
+
+            if (isBossStage) {
+                // Find if the current country belongs to a similar group
+                let group = similarFlags.find(g => g.includes(currentCountry));
+                if (group) {
+                    wrongOptions = group.filter(c => c !== currentCountry && allCountries.includes(c));
+                }
+                
+                // If the similar group doesn't have enough countries, fill with random ones
+                if (wrongOptions.length < 3) {
+                    let availableRandoms = shuffleArray(allCountries.filter(c => c !== currentCountry && !wrongOptions.includes(c)));
+                    wrongOptions = wrongOptions.concat(availableRandoms.slice(0, 3 - wrongOptions.length));
+                } else {
+                    wrongOptions = shuffleArray(wrongOptions).slice(0, 3);
+                }
+            } else {
+                // Normal random options
+                wrongOptions = shuffleArray(allCountries.filter(c => c !== currentCountry)).slice(0, 3);
             }
-            const shuffledOptions = shuffleArray(Array.from(options));
+
+            const optionsPool = [currentCountry, ...wrongOptions];
+            const shuffledOptions = shuffleArray(optionsPool);
 
             // Create option buttons
             shuffledOptions.forEach(option => {
@@ -721,16 +828,16 @@
             });
 
             // Start the timer for the new question
-            timeLeft = 10; // Increased timer for a more relaxed game
+            timeLeft = getTimerLimit();
             timerDisplay.textContent = `زمان: ${timeLeft}`;
             timerInterval = setInterval(() => {
                 timeLeft--;
                 timerDisplay.textContent = `زمان: ${timeLeft}`;
                 if (timeLeft <= 0) {
-                    handleGuess(null); // Pass null to indicate a timeout
+                    handleGuess(null); // Timeout
                 }
             }, 1000);
-        }, 500); // 500ms delay to match the animation duration
+        }, 500);
     }
 
     // Function to handle the user's guess or a timeout
@@ -740,7 +847,7 @@
         
         clearInterval(timerInterval);
         const allButtons = optionsContainer.querySelectorAll('.option-button');
-        allButtons.forEach(btn => btn.disabled = true); // Disable all buttons
+        allButtons.forEach(btn => btn.disabled = true); 
 
         let isCorrect = false;
         let userGuess = "";
@@ -752,11 +859,26 @@
         }
 
         if (isCorrect) {
-            score++;
-            scoreDisplay.textContent = `امتیاز: ${score}`;
-            messageDisplay.textContent = "درسته! عالی بودی 🎉";
             event.target.classList.add('correct');
-            createConfetti();
+            
+            if (isBossStage) {
+                score += 10;
+                messageDisplay.textContent = "فوق‌العاده! +۱۰ امتیاز ویژه 🌟";
+                showPlus10();
+                create3DConfetti();
+                
+                // Gently fade out the boss background upon victory
+                body.classList.remove('boss-bg');
+                bossTitle.classList.remove('show');
+                sparklesContainer.innerHTML = '';
+            } else {
+                score++;
+                messageDisplay.textContent = "درسته! عالی بودی 🎉";
+                createConfetti();
+            }
+            
+            scoreDisplay.textContent = `امتیاز: ${score}`;
+            
             setTimeout(() => {
                 isGameRunning = true;
                 loadNextQuestion();
@@ -767,12 +889,10 @@
             if (correctButton) {
                 correctButton.classList.add('correct');
             }
-            // Highlight the wrong guess if it's not a timeout
             if (event) {
                 event.target.classList.add('wrong');
             }
             
-            // End the game and show final score
             endGame();
         }
     }
@@ -784,19 +904,52 @@
         gameOverScreen.classList.add('show');
         gameOverMessage.textContent = "❌ باختی! گزینه صحیح: " + currentCountry;
         finalScoreDisplay.textContent = "امتیاز نهایی: " + score;
+        
+        // Remove boss background if lost on boss stage
+        body.classList.remove('boss-bg');
+        bossTitle.classList.remove('show');
+        sparklesContainer.innerHTML = '';
     }
 
-    // Function to create a confetti effect
+    // Normal Confetti (2D circles)
     function createConfetti() {
-        for (let i = 0; i < 50; i++) {
+        for (let i = 0; i < 40; i++) {
             const confetti = document.createElement('div');
             confetti.classList.add('confetti');
             confetti.style.left = `${Math.random() * 100}vw`;
             confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
-            confetti.style.animationDelay = `${Math.random() * 2}s`;
+            confetti.style.animationDelay = `${Math.random() * 1}s`;
             confetti.style.animationDuration = `${Math.random() * 1 + 2}s`;
             confettiContainer.appendChild(confetti);
         }
+    }
+
+    // 3D Confetti (Squares/Rectangles) for Boss Stage
+    function create3DConfetti() {
+        for (let i = 0; i < 70; i++) {
+            const confetti = document.createElement('div');
+            confetti.classList.add('confetti-3d');
+            confetti.style.left = `${Math.random() * 100}vw`;
+            confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            
+            const size = Math.random() * 10 + 8;
+            confetti.style.width = `${size}px`;
+            // 50% chance to be a rectangle
+            confetti.style.height = `${Math.random() > 0.5 ? size : size * 2}px`; 
+            
+            confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+            confetti.style.animationDuration = `${Math.random() * 1.5 + 2}s`;
+            confettiContainer.appendChild(confetti);
+        }
+    }
+
+    // Show floating +10 animation
+    function showPlus10() {
+        const plus10 = document.createElement('div');
+        plus10.className = 'plus-10-text';
+        plus10.textContent = '+10';
+        document.body.appendChild(plus10);
+        setTimeout(() => plus10.remove(), 1600);
     }
 
     // Event Listeners
@@ -822,7 +975,6 @@
         gameContainer.style.display = 'none';
         gameOverScreen.style.display = 'flex';
         gameOverScreen.classList.remove('show');
-        playBtn.disabled = true; // Disable play button until preloading is done
         preloadImages();
     };
 </script>
